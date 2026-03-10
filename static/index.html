@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AR Virtual Try-On Mirror</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- Floating background bubbles -->
+  <div class="bubble b1"></div>
+  <div class="bubble b2"></div>
+  <div class="bubble b3"></div>
+  <div class="bubble b4"></div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">&#128247;</div>
+      <div>
+        <h1>AR Try-On <span class="accent">Mirror</span> &#10024;</h1>
+        <p class="tagline">MediaPipe Face Mesh &bull; 468 Landmarks &bull; Real-Time Fun!</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="hbadge pink">Flask &#127813;</span>
+      <span class="hbadge blue">MySQL &#128451;</span>
+      <span class="hbadge green">MediaPipe &#129302;</span>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- LEFT: Camera -->
+    <section class="camera-section">
+      <div class="mirror-wrap">
+        <div class="mirror-frame">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="canvas"></canvas>
+
+          <div class="hud-top">
+            <span id="face-badge" class="pill green hidden">&#9679; Face Tracked!</span>
+            <span id="fps-badge" class="pill blue">-- FPS</span>
+          </div>
+          <div class="hud-bottom">
+            <span id="status-dot" class="sdot grey"></span>
+            <span id="status-text">Click Start Camera to begin!</span>
+          </div>
+
+          <div class="no-cam" id="no-cam">
+            <div class="no-cam-icon">&#128247;</div>
+            <p>Let's get started!</p>
+            <small>Click the button below</small>
+          </div>
+        </div>
+
+        <!-- Rainbow border animation -->
+        <div class="mirror-border"></div>
+      </div>
+
+      <div class="controls">
+        <button id="btnStart" class="btn btn-start" onclick="startCamera()">&#9654; Start Camera</button>
+        <button id="btnStop" class="btn btn-stop hidden" onclick="stopCamera()">&#9632; Stop</button>
+        <button class="btn btn-capture" onclick="capturePhoto()">&#128247; Capture!</button>
+      </div>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="meshToggle" onchange="toggleMesh(this)"/>
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        <span>&#128302; Show 468-Point Face Mesh</span>
+      </label>
+
+      <!-- Live Stats -->
+      <div class="stats-bar">
+        <div class="stat stat-purple"><div class="stat-icon">&#127922;</div><div class="stat-label">FPS</div><div class="stat-val" id="s-fps">--</div></div>
+        <div class="stat stat-pink">  <div class="stat-icon">&#128083;</div><div class="stat-label">Glasses</div><div class="stat-val" id="s-gl">classic</div></div>
+        <div class="stat stat-blue">  <div class="stat-icon">&#127917;</div><div class="stat-label">Mask</div><div class="stat-val" id="s-mk">none</div></div>
+        <div class="stat stat-green"> <div class="stat-icon">&#10024;</div><div class="stat-label">Effect</div><div class="stat-val" id="s-lt">none</div></div>
+        <div class="stat stat-orange"><div class="stat-icon">&#128247;</div><div class="stat-label">Photos</div><div class="stat-val" id="s-ph">0</div></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Sidebar -->
+    <aside class="sidebar">
+
+      <!-- Eyewear -->
+      <div class="panel panel-pink">
+        <div class="panel-header">
+          <span class="panel-emoji">&#128083;</span>
+          <h3>Eyewear</h3>
+          <span class="panel-tag">4 styles</span>
+        </div>
+        <div class="chip-grid">
+          <div class="chip active" data-cat="glasses" data-val="classic"    onclick="pick(this)"><span>&#128083;</span>Classic</div>
+          <div class="chip"        data-cat="glasses" data-val="sunglasses" onclick="pick(this)"><span>&#128374;</span>Shades</div>
+          <div class="chip"        data-cat="glasses" data-val="nerd"       onclick="pick(this)"><span>&#129299;</span>Nerd</div>
+          <div class="chip"        data-cat="glasses" data-val="heart"      onclick="pick(this)"><span>&#128149;</span>Heart</div>
+          <div class="chip"        data-cat="glasses" data-val="star"       onclick="pick(this)"><span>&#11088;</span>Star</div>
+          <div class="chip"        data-cat="glasses" data-val="none"       onclick="pick(this)"><span>&#10005;</span>None</div>
+        </div>
+      </div>
+
+      <!-- Masks & Accessories -->
+      <div class="panel panel-purple">
+        <div class="panel-header">
+          <span class="panel-emoji">&#127917;</span>
+          <h3>Masks &amp; Accessories</h3>
+          <span class="panel-tag">10 items</span>
+        </div>
+        <div class="chip-grid">
+          <div class="chip" data-cat="mask" data-val="cat"      onclick="pick(this)"><span>&#128049;</span>Cat</div>
+          <div class="chip" data-cat="mask" data-val="dog"      onclick="pick(this)"><span>&#128054;</span>Dog</div>
+          <div class="chip" data-cat="mask" data-val="bear"     onclick="pick(this)"><span>&#128059;</span>Bear</div>
+          <div class="chip" data-cat="mask" data-val="frog"     onclick="pick(this)"><span>&#128056;</span>Frog</div>
+          <div class="chip" data-cat="mask" data-val="bunny"    onclick="pick(this)"><span>&#128048;</span>Bunny</div>
+          <div class="chip" data-cat="mask" data-val="robot"    onclick="pick(this)"><span>&#129302;</span>Robot</div>
+          <div class="chip" data-cat="mask" data-val="crown"    onclick="pick(this)"><span>&#128081;</span>Crown</div>
+          <div class="chip" data-cat="mask" data-val="hat"      onclick="pick(this)"><span>&#127913;</span>Top Hat</div>
+          <div class="chip" data-cat="mask" data-val="mustache" onclick="pick(this)"><span>&#129336;</span>Mustache</div>
+          <div class="chip" data-cat="mask" data-val="beard"    onclick="pick(this)"><span>&#129492;</span>Beard</div>
+          <div class="chip" data-cat="mask" data-val="devil"    onclick="pick(this)"><span>&#128520;</span>Devil</div>
+          <div class="chip" data-cat="mask" data-val="none"     onclick="pick(this)"><span>&#10005;</span>None</div>
+        </div>
+      </div>
+
+      <!-- Lighting Effects -->
+      <div class="panel panel-orange">
+        <div class="panel-header">
+          <span class="panel-emoji">&#128161;</span>
+          <h3>Dynamic Lighting</h3>
+          <span class="panel-tag">6 effects</span>
+        </div>
+        <div class="chip-grid">
+          <div class="chip" data-cat="lighting" data-val="warm"    onclick="pick(this)"><span>&#127749;</span>Warm</div>
+          <div class="chip" data-cat="lighting" data-val="cool"    onclick="pick(this)"><span>&#127754;</span>Cool</div>
+          <div class="chip" data-cat="lighting" data-val="neon"    onclick="pick(this)"><span>&#128156;</span>Neon</div>
+          <div class="chip" data-cat="lighting" data-val="rainbow" onclick="pick(this)"><span>&#127752;</span>Rainbow</div>
+          <div class="chip" data-cat="lighting" data-val="fire"    onclick="pick(this)"><span>&#128293;</span>Fire</div>
+          <div class="chip" data-cat="lighting" data-val="halo"    onclick="pick(this)"><span>&#128167;</span>Halo</div>
+          <div class="chip" data-cat="lighting" data-val="none"    onclick="pick(this)"><span>&#10005;</span>None</div>
+        </div>
+      </div>
+
+      <!-- Particle Effects -->
+      <div class="panel panel-green">
+        <div class="panel-header">
+          <span class="panel-emoji">&#10024;</span>
+          <h3>Particle Effects</h3>
+          <span class="panel-tag">6 effects</span>
+        </div>
+        <div class="chip-grid">
+          <div class="chip" data-cat="particles" data-val="stars"    onclick="pick(this)"><span>&#10024;</span>Stars</div>
+          <div class="chip" data-cat="particles" data-val="hearts"   onclick="pick(this)"><span>&#128150;</span>Hearts</div>
+          <div class="chip" data-cat="particles" data-val="snow"     onclick="pick(this)"><span>&#10052;</span>Snow</div>
+          <div class="chip" data-cat="particles" data-val="rain"     onclick="pick(this)"><span>&#127783;</span>Rain</div>
+          <div class="chip" data-cat="particles" data-val="confetti" onclick="pick(this)"><span>&#127882;</span>Confetti</div>
+          <div class="chip" data-cat="particles" data-val="bubbles"  onclick="pick(this)"><span>&#129704;</span>Bubbles</div>
+          <div class="chip" data-cat="particles" data-val="none"     onclick="pick(this)"><span>&#10005;</span>None</div>
+        </div>
+      </div>
+
+      <!-- DB Stats -->
+      <div class="panel panel-blue">
+        <div class="panel-header">
+          <span class="panel-emoji">&#128451;</span>
+          <h3>Database Stats</h3>
+          <button class="refresh-btn" onclick="loadDbStats()">&#8635; Refresh</button>
+        </div>
+        <div class="db-stats">
+          <div class="db-row"><span>&#128200; Total Sessions</span><span id="db-sessions" class="db-val">--</span></div>
+          <div class="db-row"><span>&#128247; Total Photos</span>  <span id="db-photos"   class="db-val">--</span></div>
+          <div class="db-row"><span>&#128083; Top Glasses</span>   <span id="db-top-gl"   class="db-val">--</span></div>
+          <div class="db-row"><span>&#127917; Top Mask</span>      <span id="db-top-mk"   class="db-val">--</span></div>
+        </div>
+      </div>
+
+      <!-- Gallery -->
+      <div class="panel panel-pink">
+        <div class="panel-header">
+          <span class="panel-emoji">&#128247;</span>
+          <h3>Saved Photos</h3>
+        </div>
+        <div id="gallery" class="gallery">
+          <p class="empty-msg">&#128566; No photos yet! Capture one!</p>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+</html>
